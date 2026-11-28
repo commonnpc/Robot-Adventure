@@ -6,6 +6,14 @@ SZEROKOSC = 800
 WYSOKOSC = 600
 KLATKI_NA_SEKUNDE = 60
 pygame.init()
+pygame.mixer.init()
+pygame.mixer_music.load(f"Phantom/assets/muzyka i dźwieki/soundtrack.ogg")
+pygame.mixer_music.set_volume(1)
+pygame.mixer_music.play(-1)
+dzw_ladowanie = pygame.mixer.Sound(f"Phantom/assets/muzyka i dźwieki/reload.wav")
+dzw_ladowanie.set_volume(1)
+dzw_pocisk = pygame.mixer.Sound(f"Phantom/assets/muzyka i dźwieki/bullet.wav")
+dzw_pocisk.set_volume(1)
 ZEGAR = pygame.Clock()
 EKRAN = pygame.display.set_mode(((SZEROKOSC, WYSOKOSC)), pygame.NOFRAME)
 SCENA = pygame.Surface((SZEROKOSC, WYSOKOSC))
@@ -42,7 +50,16 @@ Przycisk_Powrot = pygwidgets.CustomButton(SCENA, (162, 372), up = f"Phantom/asse
 while True:
     if serca <= 0 and gracz.STATE != "SHOCK":
         gracz.STATE = "SHOCK"
-        #ekran na zagraj ponownie jescze do zrobienia
+        czek_um = 10
+        #ekran umierania
+    elif serca <= 0:
+        if KLATKA % 2 == 0:
+            if czek_um == 0:
+                GRAWITACJA += 1
+            else:
+                czek_um -= 1
+        predkosc_y += GRAWITACJA
+        gracz.prostokat.topleft = gracz.X, predkosc_y + gracz.Y
     ostatni_czas_na_podlozu = pygame.time.get_ticks() - 101
     szerokosc_swiata = max(p.right for p in prostokaty_podloza)
     kamera_x = max(0, min(gracz.prostokat.centerx - SZEROKOSC // 2, szerokosc_swiata - SZEROKOSC))
@@ -56,7 +73,7 @@ while True:
         if hasattr(event, "pos"):
             button_event = pygame.event.Event(event.type, {**event.dict, "pos": (int(event.pos[0] * SZEROKOSC / EKRAN.get_width()), int(event.pos[1] * WYSOKOSC / EKRAN.get_height()))})
         if gracz.STATE != "SHOCK":
-            if event.type == pygame.KEYDOWN and event.key == pygame.K_w and (na_podlozu or (pygame.time.get_ticks() - ostatni_czas_na_podlozu <= 100)) and not menu and not SKOK:
+            if (event.type == pygame.KEYDOWN and event.key == pygame.K_w and (na_podlozu or (pygame.time.get_ticks() - ostatni_czas_na_podlozu <= 100)) and not menu and not SKOK):
                 ostatni_czas_na_podlozu = pygame.time.get_ticks() - 101
                 predkosc_y = SILA_SKOKU
                 klatki_skoku = 0
@@ -67,10 +84,13 @@ while True:
                 przerwa_na_pociski = 0
                 pociski.append(Bullet(gracz.prostokat.center[0], gracz.prostokat.center[1], 1, gracz.KIERUNEK, moc))
                 moc_wzrost = False
+                dzw_pocisk.play()
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and przerwa_na_pociski > 20:
                 moc_wzrost = True
             elif event.type == pygame.KEYUP and event.key == pygame.K_w and predkosc_y < 0 and not menu:
                 predkosc_y = int(predkosc_y * 0.45)
+        else:
+            na_podlozu = False
         if Przycisk_Menu.handleEvent(button_event):
             menu = True
             Przycisk_Jezyk.show()
@@ -116,7 +136,7 @@ while True:
         ruch_poziomy = ruch_x + predkosc_odbicia_x
         gracz.prostokat.x += ruch_poziomy
         for prostokat_podloza in prostokaty_podloza:
-            if gracz.prostokat.colliderect(prostokat_podloza):
+            if gracz.prostokat.colliderect(prostokat_podloza) and serca > 0:
                 if ruch_poziomy > 0:
                     gracz.prostokat.right = prostokat_podloza.left
                 elif ruch_poziomy < 0:
@@ -132,62 +152,61 @@ while True:
             predkosc_odbicia_x = min(0, predkosc_odbicia_x + 1)
 
         gracz.zsynchronizuj_pozycje()
-
         predkosc_y = min(predkosc_y + GRAWITACJA, MAKS_PREDKOSC_SPADANIA)
         gracz.prostokat.y += predkosc_y
-        for prostokat_podloza in prostokaty_podloza:
-            if gracz.prostokat.colliderect(prostokat_podloza):
+        for prostokat_podloza in prostokaty_podloza: 
+            if gracz.prostokat.colliderect(prostokat_podloza) and serca > 0:
                 if predkosc_y > 0:
                     gracz.prostokat.bottom = prostokat_podloza.top
                     predkosc_y = 0
                 elif predkosc_y < 0:
                     gracz.prostokat.top = prostokat_podloza.bottom
                     predkosc_y = 0
-
-    for woda in wody:
-        if woda.STATE == "WALK" and KLATKA % 15 == 0:
-            if woda.KIERUNEK == "PRAWO":
-                woda.X += 20
-                woda.prostokat.topleft = (woda.X, woda.Y)
-                if woda.prostokat.right > szerokosc_swiata:
-                    woda.prostokat.right = szerokosc_swiata
-                    woda.KIERUNEK = "LEWO"
-            else:
-                woda.X -= 20
-                woda.prostokat.topleft = (woda.X, woda.Y)
-                if woda.prostokat.left < 0:
-                    woda.prostokat.left = 0
-                    woda.KIERUNEK = "LEWO"
-            for lista in [obiekty_podloza, kolce]:
-                for obiekt in lista:
-                    if obiekt.prostokat.colliderect(woda.prostokat):
-                        if woda.KIERUNEK == "PRAWO":
-                            woda.KIERUNEK = "LEWO"
-                            woda.X -= 5
-                        else:
-                            woda.KIERUNEK = "PRAWO"
-                            woda.X += 5
-                        woda.prostokat.topleft = (woda.X, woda.Y)
-        elif woda.STATE == "JUMP":
-            if woda.czy_dotyka_podloza():
-                woda.grawitacja = -20
-                woda.animacja = 1
-                if woda.czek == 0:
-                    woda.czek = 5
+    if not menu:
+        for woda in wody:
+            if woda.STATE == "WALK" and KLATKA % 15 == 0:
+                if woda.KIERUNEK == "PRAWO":
+                    woda.X += 20
+                    woda.prostokat.topleft = (woda.X, woda.Y)
+                    if woda.prostokat.right > szerokosc_swiata:
+                        woda.prostokat.right = szerokosc_swiata
+                        woda.KIERUNEK = "LEWO"
                 else:
-                    woda.czek -= 1
-            elif woda.grawitacja < 0:
-                woda.animacja = 2
-            else:
-                woda.animacja = 0
-            if woda.czek == 0:
-                woda.Y += woda.grawitacja
-                woda.grawitacja += 1
-            woda.prostokat.topleft = (woda.X, woda.Y)
+                    woda.X -= 20
+                    woda.prostokat.topleft = (woda.X, woda.Y)
+                    if woda.prostokat.left < 0:
+                        woda.prostokat.left = 0
+                        woda.KIERUNEK = "LEWO"
+                for lista in [obiekty_podloza, kolce]:
+                    for obiekt in lista:
+                        if obiekt.prostokat.colliderect(woda.prostokat):
+                            if woda.KIERUNEK == "PRAWO":
+                                woda.KIERUNEK = "LEWO"
+                                woda.X -= 5
+                            else:
+                                woda.KIERUNEK = "PRAWO"
+                                woda.X += 5
+                            woda.prostokat.topleft = (woda.X, woda.Y)
+            elif woda.STATE == "JUMP":
+                if woda.czy_dotyka_podloza():
+                    woda.grawitacja = -20
+                    woda.animacja = 1
+                    if woda.czek == 0:
+                        woda.czek = 5
+                    else:
+                        woda.czek -= 1
+                elif woda.grawitacja < 0:
+                    woda.animacja = 2
+                else:
+                    woda.animacja = 0
+                if woda.czek == 0:
+                    woda.Y += woda.grawitacja
+                    woda.grawitacja += 1
+                woda.prostokat.topleft = (woda.X, woda.Y)
 
     gracz.zsynchronizuj_pozycje()
-
-    na_podlozu = gracz.czy_dotyka_podloza()
+    if not gracz.STATE == "SHOCK":
+        na_podlozu = gracz.czy_dotyka_podloza()
     if na_podlozu:
         SKOK = False
 
@@ -257,7 +276,7 @@ while True:
         for obiekt in lista:
             if obiekt in kolce:
                 obiekt.rysuj(ANIMACJA, SCENA, kamera_x, kamera_y)
-            if gracz.mask.overlap(obiekt.mask, (gracz.prostokat.x - obiekt.prostokat.x, gracz.prostokat.y - obiekt.prostokat.y)) and not invincibility:
+            if gracz.mask.overlap(obiekt.mask, (gracz.prostokat.x - obiekt.prostokat.x, gracz.prostokat.y - obiekt.prostokat.y)) and not invincibility and serca > 0:
                 if ruch_x > 0:
                     predkosc_odbicia_x = -12
                 elif ruch_x < 0:
@@ -297,8 +316,16 @@ while True:
         SCENA.blit(pygame.transform.scale_by(pygame.image.load(f"Phantom/assets/serca/SERCE_PELNE.png"), 1/2), (70*i + 30, 30))
     if menu:
         SCENA.blit(pygame.image.load(f"Phantom/assets/przyciski/MENU_USTAWIEN.png"), (36, 30))
+        pygame.mixer_music.set_volume(0.3)
+        dzw_pocisk.set_volume(0.5)
+        dzw_pocisk.set_volume(0.5)
         Przycisk_Jezyk.draw()
         Przycisk_Powrot.draw()
+    else:
+        pygame.mixer_music.set_volume(0.5)
+        dzw_pocisk.set_volume(1)
+        dzw_pocisk.set_volume(1)
+        
 
     EKRAN.blit(pygame.transform.scale(SCENA, EKRAN.get_size()), (0, 0))
 
@@ -328,5 +355,7 @@ while True:
         przerwa_na_pociski += 1
     if moc_wzrost and KLATKA % 2 == 0 and moc <= 20:
         moc += 1
+        if moc == 20:
+            dzw_ladowanie.play()
     elif not moc_wzrost:
         moc = 0
