@@ -1,0 +1,7 @@
+Oryginal names of sounds and packs
+
+reload: "weapon_empty_click", pack: "Free Sound Effects: 137 Game SFX (Footsteps, Guns, Explosions, UI, Magic)", author: arcadeuiforge
+bullet: "weapon_shotgun_02", pack: "Free Sound Effects: 137 Game SFX (Footsteps, Guns, Explosions, UI, Magic)", author: arcadeuiforge
+soundtrack: "MeltdownTheme_Loopable", pack: "Not Jam Music Pack", author: not-jam
+
+
