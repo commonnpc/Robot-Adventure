@@ -1,6 +1,7 @@
 import pygame, os, pygwidgets, sys
 from arkusze_i_animacje import *
 
+wygrana = False
 class Sprite():
     def __init__(self, X, Y, IDLE = None, SHOCK = None, WALK = None, JUMP = None, STATE = "IDLE", KIERUNEK = "PRAWO", WODA = 1):
         if WODA != 1:
@@ -115,7 +116,8 @@ class Bullet():
         self.obrazek = pygame.transform.scale_by(pygame.image.load(f"assets/BULLET.png"), 0.5 if self.moc < 20 else 0.8)
         self.prostokat = self.obrazek.get_rect(center = (self.x, self.y))
 def gra(): 
-    global prostokaty_podloza, gracz, wody
+    global prostokaty_podloza, gracz, wody, wygrana
+    wygrana = False
     obiekty_podloza = []
     prostokaty_podloza = []
     kolce = []
@@ -152,6 +154,8 @@ def gra():
             wody.append(Sprite((a - x) * 50, 50 * linia, IDLE = (pygame.image.load(f"assets/woda/WATER-IDLE.png"), 2), WALK = (pygame.image.load(f"assets/woda/WATER-WALK.png"), 4), JUMP = (pygame.image.load(f"assets/woda/WATER-JUMP.png"), 3), WODA = 5/4, STATE = "WALK"))
         elif znak == "q":
             wody.append(Sprite((a - x) * 50, 50 * linia, IDLE = (pygame.image.load(f"assets/woda/WATER-IDLE.png"), 2), WALK = (pygame.image.load(f"assets/woda/WATER-WALK.png"), 4), JUMP = (pygame.image.load(f"assets/woda/WATER-JUMP.png"), 3), WODA = 5/4, STATE = "JUMP"))
+        elif znak == "e":
+            koniec = Sprite((a - x) * 50, 50 * linia, IDLE = (pygame.image.load(f"assets/CHARGE-IDLE.png"), 4))
         a += 1
     
     os.environ['SDL_VIDEO_CENTERED'] = '1'
@@ -167,6 +171,10 @@ def gra():
     dzw_ladowanie.set_volume(1)
     dzw_pocisk = pygame.mixer.Sound(f"assets/muzyka i dźwieki/bullet.wav")
     dzw_pocisk.set_volume(1)
+    dzw_moneta = pygame.mixer.Sound(f"assets/muzyka i dźwieki/coin.ogg")
+    dzw_moneta.set_volume(0.6)
+    dzw_koniec = pygame.mixer.Sound(f"assets/muzyka i dźwieki/winning.ogg")
+    dzw_koniec.set_volume(1)
     ZEGAR = pygame.Clock()
     EKRAN = pygame.display.set_mode(((SZEROKOSC, WYSOKOSC)), pygame.NOFRAME)
     SCENA = pygame.Surface((SZEROKOSC, WYSOKOSC))
@@ -369,6 +377,12 @@ def gra():
             gracz.STATE = "WALK" if ruch_x and na_podlozu else "IDLE"
 
         SCENA.fill((60, 160, 170))
+        koniec.rysuj(ANIMACJA_ENERGIA, SCENA, kamera_x, kamera_y)
+        if koniec.prostokat.colliderect(gracz.prostokat):
+            wygrana = True
+            dzw_koniec.play()
+            pygame.time.delay(1000)
+            return
         #ZIEMIA
         for obiekt in obiekty_podloza:
             obiekt.rysuj(ANIMACJA, SCENA, kamera_x, kamera_y)
@@ -385,6 +399,7 @@ def gra():
                 moneta.rysuj(ANIMACJA_ENERGIA, SCENA, kamera_x, kamera_y)
                 if gracz.prostokat.colliderect(moneta.prostokat):
                     moneta.BEING = False
+                    dzw_moneta.play()
                     monety_liczba += 1
         #GRACZ
         gracz.rysuj(ANIMACJA, SCENA, kamera_x, kamera_y)
@@ -512,4 +527,8 @@ def gra():
         elif not moc_wzrost:
             moc = 0
 while True:
-    gra()
+    if not wygrana:
+        gra()
+    else:
+        pygame.quit()
+        sys.exit()
