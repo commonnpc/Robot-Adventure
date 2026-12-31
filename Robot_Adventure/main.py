@@ -118,6 +118,7 @@ class Bullet():
 def gra(): 
     global prostokaty_podloza, gracz, wody, wygrana
     wygrana = False
+    autorzy = False
     obiekty_podloza = []
     prostokaty_podloza = []
     kolce = []
@@ -180,6 +181,18 @@ def gra():
     SCENA = pygame.Surface((SZEROKOSC, WYSOKOSC))
     KLATKA = 0
     ANIMACJA = 0
+
+    Tekst_Autorzy = pygwidgets.DisplayText(SCENA, (162, 120), value = """
+        Credits:
+        -code and graphics: Bartosz Kujawa, 
+        https://bartq11.itch.io
+                            
+        -sound effects: NOT JAM, 
+        https://not-jam.itch.io
+                            
+        -background music: ARCADEUIFORGE, 
+        https://arcadeuiforge.itch.io""", fontSize = 30, width = 468, height = 234)
+
     Przycisk_Menu = pygwidgets.CustomButton(SCENA, (480, 30), up = f"assets/przyciski/przycisk_menu/PRZYCISK_MENU-IDLE.png", down = f"assets/przyciski/przycisk_menu/PRZYCISK_MENU-KLIKNIETY.png", over = f"assets/przyciski/przycisk_menu/PRZYCISK_MENU-NA_MYSZY.png")
     Przycisk_Ekran = pygwidgets.CustomButton(SCENA, (580, 30), up = f"assets/przyciski/przycisk_ekran/PRZYCISK_EKRAN-IDLE.png", down = f"assets/przyciski/przycisk_ekran/PRZYCISK_EKRAN-KLIKNIETY.png", over = f"assets/przyciski/przycisk_ekran/PRZYCISK_EKRAN-NA_MYSZY.png")
     Przycisk_Ekranik = pygwidgets.CustomButton(SCENA, (580, 30), up = f"assets/przyciski/przycisk_ekranik/PRZYCISK_EKRANIK-IDLE.png", down = f"assets/przyciski/przycisk_ekranik/PRZYCISK_EKRANIK-KLIKNIETY.png", over = f"assets/przyciski/przycisk_ekranik/PRZYCISK_EKRANIK-NA_MYSZY.png")
@@ -207,6 +220,7 @@ def gra():
     jezyk = "ang"
     Przycisk_Jezyk = pygwidgets.CustomButton(SCENA, (162, 120), up = f"assets/przyciski/przycisk_jezyk_en/PRZYCISK_JEZYK-IDLE.png", down = f"assets/przyciski/przycisk_jezyk_en/PRZYCISK_JEZYK-KLIKNIETY.png", over = f"assets/przyciski/przycisk_jezyk_en/PRZYCISK_JEZYK-NA_MYSZY.png")
     Przycisk_Powrot = pygwidgets.CustomButton(SCENA, (162, 372), up = f"assets/przyciski/przycisk_wroc_en/PRZYCISK_WROC-IDLE.png", down = f"assets/przyciski/przycisk_wroc_en/PRZYCISK_WROC-KLIKNIETY.png", over = f"assets/przyciski/przycisk_wroc_en/PRZYCISK_WROC-NA_MYSZY.png")
+    Przycisk_Autorzy = pygwidgets.CustomButton(SCENA, (162, 246), up = f"assets/przyciski/przycisk_autorzy_en/PRZYCISK_AUTORZY-IDLE.png", down = f"assets/przyciski/przycisk_autorzy_en/PRZYCISK_AUTORZY-KLIKNIETY.png", over = f"assets/przyciski/przycisk_autorzy_en/PRZYCISK_AUTORZY-NA_MYSZY.png")
 
     while True:
         if serca <= 0 and gracz.STATE != "SHOCK":
@@ -274,14 +288,41 @@ def gra():
             elif Przycisk_Jezyk.handleEvent(button_event):
                 if jezyk == "ang":
                     jezyk = "pol"
+                    Tekst_Autorzy.setValue("""
+        Autorzy:
+        -kod i grafika: Bartosz Kujawa, 
+        https://bartq11.itch.io
+                            
+        -efekty dźwiękowe: NOT JAM, 
+        https://not-jam.itch.io
+                            
+        -muzyka: ARCADEUIFORGE, 
+        https://arcadeuiforge.itch.io""")
                     Przycisk_Jezyk = pygwidgets.CustomButton(SCENA, (162, 120), up = f"assets/przyciski/przycisk_jezyk_pl/PRZYCISK_JEZYK-IDLE.png", down = f"assets/przyciski/przycisk_jezyk_pl/PRZYCISK_JEZYK-KLIKNIETY.png", over = f"assets/przyciski/przycisk_jezyk_pl/PRZYCISK_JEZYK-NA_MYSZY.png")
                     Przycisk_Powrot = pygwidgets.CustomButton(SCENA, (162, 372), up = f"assets/przyciski/przycisk_wroc_pl/PRZYCISK_WROC-IDLE.png", down = f"assets/przyciski/przycisk_wroc_pl/PRZYCISK_WROC-KLIKNIETY.png", over = f"assets/przyciski/przycisk_wroc_pl/PRZYCISK_WROC-NA_MYSZY.png")
+                    Przycisk_Autorzy = pygwidgets.CustomButton(SCENA, (162, 246), up = f"assets/przyciski/przycisk_autorzy_pl/PRZYCISK_AUTORZY-IDLE.png", down = f"assets/przyciski/przycisk_autorzy_pl/PRZYCISK_AUTORZY-KLIKNIETY.png", over = f"assets/przyciski/przycisk_autorzy_pl/PRZYCISK_AUTORZY-NA_MYSZY.png")
                 else:
+                    Tekst_Autorzy.setValue("""
+        Credits:
+        -code and graphics: Bartosz Kujawa, 
+        https://bartq11.itch.io
+                            
+        -sound effects: NOT JAM, 
+        https://not-jam.itch.io
+                            
+        -background music: ARCADEUIFORGE, 
+        https://arcadeuiforge.itch.io""") #I just found out that you can use setValue() instead of writing again a Name = pygwidgets.class(...) with changed value, I'm not gonna change with buttons tho, bc I'm too lazy
                     Przycisk_Jezyk = pygwidgets.CustomButton(SCENA, (162, 120), up = f"assets/przyciski/przycisk_jezyk_en/PRZYCISK_JEZYK-IDLE.png", down = f"assets/przyciski/przycisk_jezyk_en/PRZYCISK_JEZYK-KLIKNIETY.png", over = f"assets/przyciski/przycisk_jezyk_en/PRZYCISK_JEZYK-NA_MYSZY.png")
                     Przycisk_Powrot = pygwidgets.CustomButton(SCENA, (162, 372), up = f"assets/przyciski/przycisk_wroc_en/PRZYCISK_WROC-IDLE.png", down = f"assets/przyciski/przycisk_wroc_en/PRZYCISK_WROC-KLIKNIETY.png", over = f"assets/przyciski/przycisk_wroc_en/PRZYCISK_WROC-NA_MYSZY.png")
+                    Przycisk_Autorzy = pygwidgets.CustomButton(SCENA, (162, 246), up = f"assets/przyciski/przycisk_autorzy_en/PRZYCISK_AUTORZY-IDLE.png", down = f"assets/przyciski/przycisk_autorzy_en/PRZYCISK_AUTORZY-KLIKNIETY.png", over = f"assets/przyciski/przycisk_autorzy_en/PRZYCISK_AUTORZY-NA_MYSZY.png")
                     jezyk = "ang"
             elif Przycisk_Powrot.handleEvent(button_event):
-                menu = False
+                if not autorzy:
+                    menu = False
+                else:
+                    autorzy = False
+            elif Przycisk_Autorzy.handleEvent(button_event):
+                autorzy = True
 
         klawisze = pygame.key.get_pressed()
         ruch_x = 0
@@ -483,10 +524,18 @@ def gra():
             SCENA.blit(pygame.transform.scale_by(pygame.image.load(f"assets/serca/SERCE_PELNE.png"), 1/2), (70*i + 30, 30))
         if menu:
             SCENA.blit(pygame.image.load(f"assets/przyciski/MENU_USTAWIEN.png"), (36, 30))
+            if autorzy:
+                Tekst_Autorzy.draw()
+                Przycisk_Jezyk.disable()
+                Przycisk_Autorzy.disable()
+            else:
+                Przycisk_Jezyk.enable()
+                Przycisk_Autorzy.enable()
+                Przycisk_Jezyk.draw()
+                Przycisk_Autorzy.draw()
             pygame.mixer_music.set_volume(0.3)
             dzw_pocisk.set_volume(0.5)
             dzw_pocisk.set_volume(0.5)
-            Przycisk_Jezyk.draw()
             Przycisk_Powrot.draw()
         else:
             pygame.mixer_music.set_volume(0.5)
